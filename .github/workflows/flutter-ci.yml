@@ -34,6 +34,18 @@ jobs:
         run: flutter build appbundle --release --dart-define=VEBO_API_URL=https://vebo-eta.vercel.app/api --dart-define=VEBO_GRAPHQL_URL=https://vebo-eta.vercel.app/api/graphql
       - name: Build Flutter Web preview
         run: flutter build web --release --dart-define=VEBO_API_URL=https://vebo-eta.vercel.app/api --dart-define=VEBO_GRAPHQL_URL=https://vebo-eta.vercel.app/api/graphql
+      - name: Deploy Flutter Web to Vercel
+        if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+        run: |
+          npm install --global vercel
+          mkdir -p .vercel
+          printf '{"orgId":"%s","projectId":"%s"}' "$VERCEL_ORG_ID" "$VERCEL_PROJECT_ID" > .vercel/project.json
+          vercel deploy build/web --prod --yes --token "$VERCEL_TOKEN"
+
       - uses: actions/upload-artifact@v4
         with:
           name: vebo-android-builds
