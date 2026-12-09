@@ -71,13 +71,21 @@ The workflow deploys the Flutter Web build to Vercel after CI succeeds:
 - Pull requests from forks do not deploy because GitHub does not expose repository secrets to fork workflows.
 - Android APK/AAB artifacts continue to be uploaded separately.
 
-Create a **separate Vercel project** for this repository. Do not connect it to the Nuxt VEBO project. In Vercel, import `tuncod/flutter_vebo`, set the Framework Preset to **Other**, and use the repository root as the Root Directory. The build is performed in GitHub Actions, not by Vercel's remote builder.
+Create a **separate Vercel project** for this repository. Do not reuse the Nuxt VEBO project. The simplest way to create it without enabling duplicate automatic Git deployments is with the Vercel CLI from the repository root:
+
+```bash
+npm install --global vercel
+vercel login
+vercel link
+```
+
+Choose **Create a new project** when prompted. This creates `.vercel/project.json`. Copy its `orgId` and `projectId` values. Create a Vercel access token in the Vercel dashboard.
 
 Add these GitHub Actions repository secrets (Settings → Secrets and variables → Actions):
 - `VERCEL_TOKEN`: a Vercel access token.
 - `VERCEL_ORG_ID`: the team/account ID from the Vercel project's settings.
 - `VERCEL_PROJECT_ID`: the ID of the dedicated Flutter Web Vercel project.
 
-The workflow uses the Vercel CLI to upload the already-built `build/web` output. `vercel.json` configures that output directory and SPA fallback routing.
+The workflow downloads the Flutter Web artifact, then uses the Vercel CLI Build Output API flow to package and deploy it. `vercel.json` points Vercel at `build/web` and configures SPA fallback routing. No Flutter SDK is needed on Vercel's servers.
 
 The Android builds are not yet Play Store signed. Configure an upload keystore and signing secrets before publishing.
