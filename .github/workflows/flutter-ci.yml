@@ -34,8 +34,31 @@ jobs:
         run: flutter build appbundle --release --dart-define=VEBO_API_URL=https://vebo-eta.vercel.app/api --dart-define=VEBO_GRAPHQL_URL=https://vebo-eta.vercel.app/api/graphql
       - name: Build Flutter Web preview
         run: flutter build web --release --dart-define=VEBO_API_URL=https://vebo-eta.vercel.app/api --dart-define=VEBO_GRAPHQL_URL=https://vebo-eta.vercel.app/api/graphql
+      - uses: actions/upload-artifact@v4
+        with:
+          name: vebo-android-builds
+          path: |
+            build/app/outputs/flutter-apk/app-release.apk
+            build/app/outputs/bundle/release/app-release.aab
+          retention-days: 14
+      - uses: actions/upload-artifact@v4
+        with:
+          name: vebo-flutter-web-preview
+          path: build/web/
+          retention-days: 14
+
+  deploy-web:
+    needs: validate
+    if: (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository) || github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download Flutter Web build
+        uses: actions/download-artifact@v4
+        with:
+          name: vebo-flutter-web-preview
+          path: build/web
       - name: Deploy Flutter Web to Vercel
-        if: (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository) || github.ref == 'refs/heads/main'
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
           VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
@@ -54,16 +77,3 @@ jobs:
             vercel build --yes --token "$VERCEL_TOKEN"
             vercel deploy --prebuilt --yes --token "$VERCEL_TOKEN"
           fi
-
-      - uses: actions/upload-artifact@v4
-        with:
-          name: vebo-android-builds
-          path: |
-            build/app/outputs/flutter-apk/app-release.apk
-            build/app/outputs/bundle/release/app-release.aab
-          retention-days: 14
-      - uses: actions/upload-artifact@v4
-        with:
-          name: vebo-flutter-web-preview
-          path: build/web/
-          retention-days: 14
