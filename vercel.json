@@ -1,7 +1,6 @@
 {
-  "buildCommand": "echo 'Flutter Web is built by GitHub Actions'",
+  "buildCommand": "echo 'Flutter Web was built by GitHub Actions'",
   "outputDirectory": "build/web",
-  "framework": null,
   "rewrites": [
     {
       "source": "/(.*)",
