@@ -1,174 +1,40 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
-
 import '../core/config/app_config.dart';
+import '../features/discovery/presentation/discovery_screen.dart';
+import '../features/discovery/presentation/search_screen.dart';
+import '../features/discovery/presentation/title_detail_screen.dart';
 import 'theme/vebo_theme.dart';
 
-final _router = GoRouter(
-  routes: [
-    GoRoute(
-      path: '/',
-      builder: (context, state) => const _HomeScreen(),
-    ),
-  ],
-);
-
+final _router=GoRouter(initialLocation:'/discover',routes:[
+  ShellRoute(builder:(context,state,child)=>_AppShell(child:child),routes:[
+    GoRoute(path:'/discover',builder:(context,state)=>const DiscoveryScreen()),
+    GoRoute(path:'/search',builder:(context,state)=>const SearchScreen()),
+    GoRoute(path:'/watchlist',builder:(context,state)=>const _WatchlistPlaceholder()),
+  ]),
+  GoRoute(path:'/title/:mediaType/:id',builder:(context,state)=>TitleDetailScreen(mediaType:state.pathParameters['mediaType']!,id:int.parse(state.pathParameters['id']!))),
+]);
 class VeboApp extends StatelessWidget {
   const VeboApp({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return MaterialApp.router(
-      title: 'VEBO',
-      debugShowCheckedModeBanner: false,
-      theme: VeboTheme.light(),
-      darkTheme: VeboTheme.dark(),
-      themeMode: ThemeMode.system,
-      routerConfig: _router,
-    );
+  @override Widget build(BuildContext context)=>MaterialApp.router(title:'VEBO',debugShowCheckedModeBanner:false,theme:VeboTheme.light(),darkTheme:VeboTheme.dark(),themeMode:ThemeMode.system,routerConfig:_router);
+}
+class _AppShell extends StatelessWidget {
+  const _AppShell({required this.child});final Widget child;
+  @override Widget build(BuildContext context){
+    final path=GoRouterState.of(context).uri.path;
+    final selected=path.startsWith('/watchlist')?2:path.startsWith('/search')?1:0;
+    return Scaffold(body:child,bottomNavigationBar:NavigationBar(selectedIndex:selected,onDestinationSelected:(i){if(i==0)context.go('/discover');if(i==1)context.go('/search');if(i==2)context.go('/watchlist');},destinations:const[
+      NavigationDestination(icon:Icon(Icons.explore_outlined),selectedIcon:Icon(Icons.explore_rounded),label:'Discover'),
+      NavigationDestination(icon:Icon(Icons.search_rounded),label:'Search'),
+      NavigationDestination(icon:Icon(Icons.bookmark_border_rounded),selectedIcon:Icon(Icons.bookmark_rounded),label:'Watchlist'),
+    ]));
   }
 }
-
-class _HomeScreen extends StatelessWidget {
-  const _HomeScreen();
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colors = theme.colorScheme;
-
-    return Scaffold(
-      body: SafeArea(
-        child: CustomScrollView(
-          slivers: [
-            SliverAppBar(
-              pinned: true,
-              title: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Container(
-                    width: 30,
-                    height: 30,
-                    decoration: BoxDecoration(
-                      color: colors.onSurface,
-                      borderRadius: BorderRadius.circular(9),
-                    ),
-                    child: Icon(
-                      Icons.play_arrow_rounded,
-                      color: colors.surface,
-                      size: 21,
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  const Text('VEBO'),
-                ],
-              ),
-              actions: [
-                IconButton(
-                  tooltip: 'Settings',
-                  onPressed: () {},
-                  icon: const Icon(Icons.tune_rounded),
-                ),
-                const SizedBox(width: 8),
-              ],
-            ),
-            SliverPadding(
-              padding: const EdgeInsets.fromLTRB(20, 28, 20, 32),
-              sliver: SliverList(
-                delegate: SliverChildListDelegate([
-                  Text(
-                    'YOUR WORLD OF STORIES',
-                    style: theme.textTheme.labelMedium?.copyWith(
-                      color: colors.secondary,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: 1.5,
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  Text(
-                    'Everything you watch.\nAll in one place.',
-                    style: theme.textTheme.headlineLarge?.copyWith(
-                      fontWeight: FontWeight.w700,
-                      height: 1.08,
-                      letterSpacing: -1.4,
-                    ),
-                  ),
-                  const SizedBox(height: 14),
-                  Text(
-                    'Keep track of movies and series, discover what to watch next, and build your own watch history.',
-                    style: theme.textTheme.bodyLarge?.copyWith(
-                      color: colors.onSurfaceVariant,
-                      height: 1.55,
-                    ),
-                  ),
-                  const SizedBox(height: 28),
-                  Card(
-                    child: Padding(
-                      padding: const EdgeInsets.all(20),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            children: [
-                              Icon(Icons.auto_awesome_outlined,
-                                  color: colors.secondary),
-                              const SizedBox(width: 8),
-                              Text(
-                                'YOUR WATCH SPACE',
-                                style: theme.textTheme.labelMedium?.copyWith(
-                                  fontWeight: FontWeight.w700,
-                                  letterSpacing: 1.1,
-                                ),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 18),
-                          Text(
-                            'A fresh start.',
-                            style: theme.textTheme.titleLarge?.copyWith(
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                          const SizedBox(height: 6),
-                          Text(
-                            'Your personal watchlist and history will live here.',
-                            style: theme.textTheme.bodyMedium?.copyWith(
-                              color: colors.onSurfaceVariant,
-                              height: 1.5,
-                            ),
-                          ),
-                          const SizedBox(height: 18),
-                          FilledButton.icon(
-                            onPressed: () {},
-                            icon: const Icon(Icons.explore_outlined),
-                            label: const Text('Explore VEBO'),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 24),
-                  Text(
-                    'DEVELOPER PREVIEW',
-                    style: theme.textTheme.labelSmall?.copyWith(
-                      color: colors.secondary,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: 1.2,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  SelectableText(
-                    AppConfig.apiBaseUrl,
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: colors.onSurfaceVariant,
-                    ),
-                  ),
-                ]),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
+class _WatchlistPlaceholder extends StatelessWidget {
+  const _WatchlistPlaceholder();
+  @override Widget build(BuildContext context){final c=Theme.of(context).colorScheme;return Scaffold(appBar:AppBar(title:const Text('Watchlist')),body:Center(child:Padding(padding:const EdgeInsets.all(28),child:Column(mainAxisSize:MainAxisSize.min,children:[
+    Icon(Icons.bookmark_add_outlined,size:42,color:c.onSurfaceVariant),const SizedBox(height:14),
+    Text('Your watchlist starts here',style:Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight:FontWeight.w800)),
+    const SizedBox(height:8),Text('Save movies and series you want to watch. VEBO account sync is coming next.',textAlign:TextAlign.center,style:Theme.of(context).textTheme.bodyMedium?.copyWith(color:c.onSurfaceVariant)),
+  ]))));}
 }
