@@ -1,6 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
-import '../core/config/app_config.dart';
 import '../features/discovery/presentation/discovery_screen.dart';
 import '../features/discovery/presentation/search_screen.dart';
 import '../features/discovery/presentation/title_detail_screen.dart';
