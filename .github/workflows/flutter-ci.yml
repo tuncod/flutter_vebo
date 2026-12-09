@@ -47,10 +47,11 @@ jobs:
           npm install --global vercel
           mkdir -p .vercel
           printf '{"orgId":"%s","projectId":"%s"}' "$VERCEL_ORG_ID" "$VERCEL_PROJECT_ID" > .vercel/project.json
-          vercel build --yes --token "$VERCEL_TOKEN" $([ "$GITHUB_REF" = "refs/heads/main" ] && echo "--prod")
           if [ "$GITHUB_REF" = "refs/heads/main" ]; then
+            vercel build --prod --yes --token "$VERCEL_TOKEN"
             vercel deploy --prebuilt --prod --yes --token "$VERCEL_TOKEN"
           else
+            vercel build --yes --token "$VERCEL_TOKEN"
             vercel deploy --prebuilt --yes --token "$VERCEL_TOKEN"
           fi
 
