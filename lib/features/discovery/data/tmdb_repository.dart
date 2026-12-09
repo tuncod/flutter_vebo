@@ -31,7 +31,7 @@ class TmdbRepository {
   final Dio dio;
 
   Future<List<TmdbItem>> _list(String path,{String type='movie',Map<String,dynamic>? query}) async {
-    final response=await dio.get<Map<String,dynamic>>('/external/$path',queryParameters:query);
+    final response=await dio.get<Map<String,dynamic>>('external/$path',queryParameters:query);
     final results=response.data?['results'];
     if(results is! List) return const [];
     return results.whereType<Map<String,dynamic>>()
@@ -45,7 +45,7 @@ class TmdbRepository {
   Future<List<TmdbItem>> search(String q)=>_list('search/multi',query:{'query':q,'include_adult':false});
   Future<Map<String,dynamic>> details(String type,int id) async {
     final kind=type=='tv'?'tv':'movie';
-    final r=await dio.get<Map<String,dynamic>>('/external/$kind/$id',queryParameters:{'append_to_response':'credits,recommendations'});
+    final r=await dio.get<Map<String,dynamic>>('external/$kind/$id',queryParameters:{'append_to_response':'credits,recommendations'});
     return r.data??{};
   }
 }
