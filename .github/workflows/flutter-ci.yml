@@ -22,6 +22,8 @@ jobs:
         run: flutter create --no-pub --platforms=android,web --org com.vebo --project-name vebo_flutter .
       - name: Install dependencies
         run: flutter pub get
+      - name: Generate native splash screens
+        run: dart run flutter_native_splash:create
       - name: Analyze
         run: flutter analyze
       - name: Test

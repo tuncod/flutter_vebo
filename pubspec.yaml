@@ -27,6 +27,7 @@ dependencies:
   cached_network_image: ^3.4.1
   flutter_blurhash: ^0.8.2
   flutter_svg: ^2.3.0
+  google_fonts: ^9.0.0
 
   # Platform integration
   shared_preferences: ^2.5.5
@@ -48,6 +49,19 @@ dev_dependencies:
   freezed: ^3.2.5
   json_serializable: ^6.14.1
   mocktail: ^1.0.5
+  flutter_native_splash: ^2.4.8
 
 flutter:
   uses-material-design: true
+
+flutter_native_splash:
+  color: "#F7F7F7"
+  color_dark: "#101010"
+  image: assets/branding/vebo-mark-light.png
+  image_dark: assets/branding/vebo-mark-dark.png
+  android_12:
+    color: "#F7F7F7"
+    color_dark: "#101010"
+    image: assets/branding/vebo-mark-light.png
+    image_dark: assets/branding/vebo-mark-dark.png
+  web: false
