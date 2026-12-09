@@ -1,0 +1,46 @@
+name: Flutter CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Generate Android and Web platform folders
+        run: flutter create --platforms=android,web --org com.vebo --project-name vebo_flutter .
+      - name: Install dependencies
+        run: flutter pub get
+      - name: Analyze
+        run: flutter analyze
+      - name: Test
+        run: flutter test
+      - name: Build Android APK
+        run: flutter build apk --release --dart-define=VEBO_API_URL=https://vebo-eta.vercel.app/api --dart-define=VEBO_GRAPHQL_URL=https://vebo-eta.vercel.app/api/graphql
+      - name: Build Android App Bundle
+        run: flutter build appbundle --release --dart-define=VEBO_API_URL=https://vebo-eta.vercel.app/api --dart-define=VEBO_GRAPHQL_URL=https://vebo-eta.vercel.app/api/graphql
+      - name: Build Flutter Web preview
+        run: flutter build web --release --dart-define=VEBO_API_URL=https://vebo-eta.vercel.app/api --dart-define=VEBO_GRAPHQL_URL=https://vebo-eta.vercel.app/api/graphql
+      - uses: actions/upload-artifact@v4
+        with:
+          name: vebo-android-builds
+          path: |
+            build/app/outputs/flutter-apk/app-release.apk
+            build/app/outputs/bundle/release/app-release.aab
+          retention-days: 14
+      - uses: actions/upload-artifact@v4
+        with:
+          name: vebo-flutter-web-preview
+          path: build/web/
+          retention-days: 14
